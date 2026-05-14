@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ชมรมถ่ายภาพ | โรงเรียนลาซาล</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Noto+Sans+Thai:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080608;
+  --bg2:#0d0608;
+  --bg3:#110609;
+  --red:#c8102e;
+  --red2:#e8304a;
+  --red3:#ff1a3a;
+  --red-glow:rgba(200,16,46,0.18);
+  --red-dim:rgba(200,16,46,0.08);
+  --cream:#f5eae8;
+  --text:#c9b0b3;
+  --muted:#e8d0d4;
+  --border:#2a1018;
+  --border2:#3d1520;
+  --card:#0f0609;
+  --card2:#150a0c;
+  --ff-display:'Playfair Display',serif;
+  --ff-body:'Noto Sans Thai',sans-serif;
+  --ff-mono:'DM Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--ff-body);line-height:1.75;overflow-x:hidden}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--red);opacity:.5}
+
+/* ---- GRAIN OVERLAY ---- */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:0.04;
+}
+
+/* ---- RED AMBIENT LIGHT ---- */
+body::after{
+  content:'';position:fixed;top:0;left:50%;transform:translateX(-50%);
+  width:900px;height:400px;
+  background:radial-gradient(ellipse at 50% 0%, rgba(200,16,46,0.12) 0%, transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+/* ---- NAV ---- */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.1rem 3rem;
+  background:rgba(8,6,8,0.92);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border2);
+}
+nav::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg, transparent, var(--red), transparent);
+  opacity:0.4;
+}
+.nav-logo{
+  display:flex;align-items:center;gap:.75rem;text-decoration:none;
+}
+.nav-logo-icon{
+  width:32px;height:32px;border:1px solid var(--red);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:var(--red);
+  box-shadow:0 0 12px rgba(200,16,46,0.3), inset 0 0 8px rgba(200,16,46,0.05);
+}
+.nav-logo-text{font-family:var(--ff-display);font-size:.95rem;color:var(--cream);letter-spacing:.04em}
+
+/* ปรับปรุงส่วนเมนูให้รองรับ Hamburger */
+.nav-menu {
+  display:flex;
+  align-items:center;
+  gap:2.5rem;
+}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.8rem;letter-spacing:.08em;transition:color .2s, text-shadow .2s}
+.nav-links a:hover{color:var(--red);text-shadow:0 0 20px rgba(200,16,46,0.5)}
+
+.nav-join{
+  font-family:var(--ff-mono);font-size:.75rem;color:#fff;
+  background:linear-gradient(135deg, var(--red) 0%, #8b0018 100%);
+  padding:.45rem 1.25rem;border-radius:2px;text-decoration:none;letter-spacing:.05em;
+  transition:all .25s;border:1px solid rgba(200,16,46,0.4);
+  box-shadow:0 0 16px rgba(200,16,46,0.25);
+}
+.nav-join:hover{
+  background:linear-gradient(135deg, var(--red3) 0%, var(--red) 100%);
+  box-shadow:0 0 28px rgba(200,16,46,0.5);
+}
+
+/* ปุ่ม Hamburger (ซ่อนไว้ในหน้าจอคอม) */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+}
+.hamburger span {
+  width: 28px;
+  height: 2px;
+  background-color: var(--cream);
+  border-radius: 2px;
+  transition: all 0.3s ease-in-out;
+}
+
+/* ---- HERO ---- */
+#hero{
+  position:relative;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:7rem 2rem 5rem;overflow:hidden;
+  z-index:1;
+}
+/* deep blood-red radial bg */
+#hero::before{
+  content:'';position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 50%, rgba(100,5,18,0.25) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 30% 70%, rgba(200,16,46,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 70% 20%, rgba(200,16,46,0.05) 0%, transparent 60%);
+}
+/* camera aperture bg — now red tones */
+.aperture-bg{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:700px;height:700px;border-radius:50%;
+  border:1px solid rgba(200,16,46,0.07);
+  box-shadow:
+    0 0 0 60px rgba(200,16,46,0.03),
+    0 0 0 120px rgba(200,16,46,0.018),
+    0 0 0 220px rgba(200,16,46,0.008),
+    0 0 120px 0 rgba(200,16,46,0.12);
+  pointer-events:none;z-index:0;
+}
+.aperture-bg::before{
+  content:'';position:absolute;inset:-2px;border-radius:50%;
+  border:1px solid rgba(200,16,46,0.12);
+}
+.hero-eyebrow{
+  position:relative;z-index:1;
+  font-family:var(--ff-mono);font-size:.7rem;letter-spacing:.25em;color:var(--red);
+  border-bottom:1px solid rgba(200,16,46,0.3);padding-bottom:.5rem;margin-bottom:2rem;
+  display:inline-block;animation:fadeUp .7s ease both;
+  text-shadow:0 0 20px rgba(200,16,46,0.4);
+}
+h1.hero-title{
+  position:relative;z-index:1;
+  font-family:var(--ff-display);font-size:clamp(3rem,9vw,6.5rem);
+  font-weight:700;line-height:1.05;color:var(--cream);
+  animation:fadeUp .7s .1s ease both;margin-bottom:.5rem;
+  text-shadow:0 2px 40px rgba(0,0,0,0.8);
+}
+h1.hero-title em{
+  color:var(--red);font-style:italic;
+  text-shadow:0 0 40px rgba(200,16,46,0.5), 0 0 80px rgba(200,16,46,0.2);
+}
+.hero-school{
+  position:relative;z-index:1;
+  font-family:var(--ff-mono);font-size:.8rem;letter-spacing:.2em;color:var(--muted);
+  animation:fadeUp .7s .2s ease both;margin-top:.75rem;
+}
+.hero-desc{
+  position:relative;z-index:1;
+  max-width:480px;font-size:.9rem;color:var(--muted);margin-top:1.5rem;
+  animation:fadeUp .7s .3s ease both;
+}
+.hero-cta{
+  position:relative;z-index:1;
+  display:flex;gap:1rem;margin-top:2.5rem;
+  animation:fadeUp .7s .4s ease both;justify-content:center;
+}
+.btn-gold{
+  background:linear-gradient(135deg, var(--red) 0%, #7a000f 100%);
+  color:#fff;font-family:var(--ff-mono);
+  font-size:.8rem;font-weight:500;padding:.8rem 2.25rem;
+  border-radius:2px;text-decoration:none;letter-spacing:.06em;
+  transition:all .25s;border:1px solid rgba(200,16,46,0.5);
+  box-shadow:0 0 20px rgba(200,16,46,0.3);
+}
+.btn-gold:hover{
+  background:linear-gradient(135deg, var(--red3) 0%, var(--red) 100%);
+  box-shadow:0 0 36px rgba(200,16,46,0.55);transform:translateY(-1px);
+}
+.btn-ghost{
+  border:1px solid var(--border2);color:var(--muted);font-family:var(--ff-mono);
+  font-size:.8rem;padding:.8rem 2rem;border-radius:2px;text-decoration:none;
+  letter-spacing:.06em;transition:border-color .2s,color .2s,box-shadow .2s;
+}
+.btn-ghost:hover{
+  border-color:var(--red);color:var(--red);
+  box-shadow:0 0 20px rgba(200,16,46,0.2);
+}
+
+/* filmstrip — red tones */
+.filmstrip{
+  position:absolute;bottom:0;left:0;right:0;height:80px;
+  display:flex;overflow:hidden;opacity:.15;pointer-events:none;
+}
+.film-frame{
+  min-width:80px;height:80px;border:1px solid var(--red);margin-right:4px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-mono);font-size:.55rem;color:var(--red);
+}
+
+/* ---- SECTIONS BASE ---- */
+section{padding:6rem 2rem;position:relative;z-index:1}
+.container{max-width:960px;margin:0 auto}
+.section-label{
+  font-family:var(--ff-mono);font-size:.65rem;letter-spacing:.25em;color:var(--red);
+  display:block;margin-bottom:1rem;text-shadow:0 0 16px rgba(200,16,46,0.35);
+}
+h2.section-title{
+  font-family:var(--ff-display);font-size:clamp(2rem,5vw,3rem);
+  font-weight:700;color:var(--cream);line-height:1.15;margin-bottom:.75rem;
+}
+.rule{
+  width:48px;height:1px;margin-bottom:2.5rem;
+  background:linear-gradient(90deg, var(--red), transparent);
+  box-shadow:0 0 8px rgba(200,16,46,0.4);
+}
+
+/* ---- ABOUT ---- */
+#about{
+  background:var(--bg2);
+  border-top:1px solid var(--border2);border-bottom:1px solid var(--border2);
+}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.about-text p{font-size:.9rem;color:var(--text);line-height:1.9;margin-bottom:1.25rem}
+.about-stats{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.stat-box{
+  background:var(--card2);
+  border:1px solid var(--border2);border-radius:4px;
+  padding:1.5rem;text-align:center;font-family:var(--ff-mono);
+  position:relative;overflow:hidden;
+  transition:border-color .3s, box-shadow .3s;
+}
+.stat-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg, transparent, var(--red), transparent);
+  opacity:0;transition:opacity .3s;
+}
+.stat-box:hover{border-color:rgba(200,16,46,0.4);box-shadow:0 0 20px rgba(200,16,46,0.08)}
+.stat-box:hover::before{opacity:1}
+.stat-num{font-family:var(--ff-display);font-size:2.25rem;color:var(--red);line-height:1;text-shadow:0 0 20px rgba(200,16,46,0.3)}
+.stat-label{font-family:var(--ff-mono);font-size:.65rem;letter-spacing:.15em;color:var(--muted);margin-top:.4rem}
+.what-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2rem}
+.what-card{
+  background:var(--card2);border:1px solid var(--border2);border-radius:4px;
+  padding:1.25rem;
+  transition:border-color .3s, background .3s;
+}
+.what-card:hover{border-color:rgba(200,16,46,0.35);background:rgba(200,16,46,0.03)}
+.what-card h4{
+  font-family:var(--ff-mono);font-size:.75rem;color:var(--red);
+  letter-spacing:.1em;margin-bottom:.5rem;
+  text-shadow:0 0 12px rgba(200,16,46,0.25);
+}
+.what-card p{font-size:.82rem;color:var(--muted);line-height:1.7}
+
+/* ---- TIMELINE ---- */
+#timeline{background:var(--bg)}
+.tl-list{position:relative;margin-top:2.5rem}
+.tl-list::before{
+  content:'';position:absolute;left:20px;top:0;bottom:0;
+  width:1px;
+  background:linear-gradient(180deg, var(--red), transparent);
+  opacity:0.3;
+}
+.tl-item{display:flex;gap:2.5rem;margin-bottom:2.25rem}
+.tl-num{
+  width:40px;height:40px;min-width:40px;border-radius:50%;
+  border:1px solid var(--border2);background:var(--card2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-mono);font-size:.65rem;color:var(--red);
+  position:relative;z-index:1;
+  transition:border-color .3s, box-shadow .3s;
+}
+.tl-num.active{
+  border-color:var(--red);
+  background:rgba(200,16,46,0.1);
+  box-shadow:0 0 16px rgba(200,16,46,0.3), inset 0 0 8px rgba(200,16,46,0.05);
+}
+.tl-body{padding:.25rem 0}
+.tl-when{font-family:var(--ff-mono);font-size:.7rem;color:var(--red);margin-bottom:.2rem;letter-spacing:.1em}
+.tl-name{font-size:.95rem;font-weight:500;color:var(--cream);margin-bottom:.2rem}
+.tl-desc{font-size:.82rem;color:var(--muted)}
+.tl-desc a{color:var(--red);text-decoration:none;transition:text-shadow .2s}
+.tl-desc a:hover{text-shadow:0 0 16px rgba(200,16,46,0.5)}
+.soon-tag{
+  display:inline-block;font-family:var(--ff-mono);font-size:.6rem;letter-spacing:.1em;
+  background:rgba(200,16,46,0.12);color:var(--red);
+  border:1px solid rgba(200,16,46,.25);
+  padding:.15rem .6rem;border-radius:2px;margin-left:.5rem;vertical-align:middle;
+  box-shadow:0 0 8px rgba(200,16,46,0.15);
+}
+
+/* ---- GALLERY PREVIEW ---- */
+#gallery{
+  background:var(--bg2);
+  border-top:1px solid var(--border2);border-bottom:1px solid var(--border2);
+}
+.gallery-note{font-size:.85rem;color:var(--muted);margin-bottom:2rem}
+.gallery-grid{
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr;
+  grid-template-rows:180px 180px;
+  gap:8px;
+}
+.g-cell{
+  border-radius:4px;overflow:hidden;
+  background:var(--card2);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  transition:border-color .3s;
+}
+.g-cell:hover{border-color:rgba(200,16,46,0.4)}
+.g-cell:first-child{grid-row:span 2}
+.g-cell-inner{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;
+}
+.camera-icon{font-size:2rem;opacity:.15}
+.g-label{font-family:var(--ff-mono);font-size:.6rem;letter-spacing:.15em;color:#fff}
+.g-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%);
+  display:flex;align-items:flex-end;justify-content:flex-start;
+  padding:.6rem .75rem;
+  opacity:0;transition:opacity .3s;
+}
+.g-cell:hover .g-overlay{opacity:1}
+.g1{background:linear-gradient(135deg,#150608 0%,#220b0e 100%)}
+.g2{background:linear-gradient(135deg,#0e0809 0%,#170b0c 100%)}
+.g3{background:linear-gradient(135deg,#130608 0%,#1d0a0c 100%)}
+.g4{background:linear-gradient(135deg,#0e0608 0%,#160a0c 100%)}
+.g5{background:linear-gradient(135deg,#11080a 0%,#190c0f 100%)}
+.gallery-sub{
+  margin-top:1.5rem;font-family:var(--ff-mono);font-size:.7rem;
+  letter-spacing:.1em;color:var(--muted);text-align:center;opacity:.6;
+}
+
+/* ---- CATEGORIES ---- */
+#categories{background:var(--bg)}
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem}
+.cat-card{
+  background:var(--card2);border:1px solid var(--border2);border-radius:4px;
+  padding:2rem 1.5rem;position:relative;overflow:hidden;
+  transition:border-color .3s,background .3s,box-shadow .3s;cursor:default;
+}
+.cat-card:hover{
+  border-color:rgba(200,16,46,0.35);
+  background:rgba(200,16,46,0.03);
+  box-shadow:0 4px 30px rgba(200,16,46,0.06);
+}
+.cat-card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--red),transparent);
+  transform:scaleX(0);transition:transform .3s;transform-origin:center;
+}
+.cat-card:hover::after{transform:scaleX(1)}
+.cat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(200,16,46,0.2),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.cat-card:hover::before{opacity:1}
+.cat-icon{font-size:1.75rem;margin-bottom:1rem;display:block}
+.cat-title{font-family:var(--ff-display);font-size:1.15rem;color:var(--cream);margin-bottom:.5rem}
+.cat-desc{font-size:.8rem;color:var(--muted);line-height:1.7}
+
+/* ---- LOCATION ---- */
+#location{
+  background:var(--bg2);
+  border-top:1px solid var(--border2);border-bottom:1px solid var(--border2);
+}
+.location-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:start;margin-top:2rem}
+.loc-info h3{font-size:.95rem;color:var(--cream);font-weight:500;margin-bottom:.4rem}
+.loc-info p{font-size:.85rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.8}
+.map-wrap{
+  background:var(--card2);border:1px solid var(--border2);border-radius:4px;
+  overflow:hidden;height:260px;
+  box-shadow:0 0 30px rgba(200,16,46,0.05);
+}
+.map-wrap iframe{width:100%;height:100%;border:none;filter:invert(.85) hue-rotate(180deg) saturate(.3) brightness(.9)}
+
+/* ---- FAQS ---- */
+#faqs{background:var(--bg)}
+.faq-list{margin-top:2rem;display:flex;flex-direction:column;gap:.6rem}
+.faq-item{
+  background:var(--card2);border:1px solid var(--border2);border-radius:4px;overflow:hidden;
+  transition:border-color .3s;
+}
+.faq-item:hover{border-color:rgba(200,16,46,0.25)}
+.faq-q{
+  width:100%;background:none;border:none;color:var(--text);
+  font-family:var(--ff-body);font-size:.875rem;
+  padding:1.1rem 1.5rem;text-align:left;cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  transition:color .2s;
+}
+.faq-q:hover{color:var(--red)}
+.faq-arrow{font-family:var(--ff-mono);font-size:1.1rem;color:var(--muted);transition:transform .3s, color .3s}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.faq-a p{padding:0 1.5rem 1.1rem;font-size:.82rem;color:var(--muted);line-height:1.8}
+.faq-item.open .faq-arrow{transform:rotate(45deg);color:var(--red)}
+.faq-item.open .faq-a{max-height:300px}
+.faq-item.open{border-color:rgba(200,16,46,0.3);box-shadow:0 0 20px rgba(200,16,46,0.05)}
+
+/* ---- FOOTER ---- */
+footer{
+  background:var(--bg);
+  border-top:1px solid var(--border2);
+  padding:3.5rem 2rem 2rem;
+  position:relative;
+}
+footer::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg, transparent, var(--red), transparent);
+  opacity:0.25;
+}
+.footer-inner{max-width:960px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:3rem}
+.footer-brand h3{font-family:var(--ff-display);font-size:1.3rem;color:var(--cream);margin-bottom:.4rem}
+.footer-brand p{font-size:.8rem;color:var(--muted);line-height:1.8}
+.footer-brand .email{
+  color:var(--red);margin-top:.5rem;font-family:var(--ff-mono);font-size:.75rem;
+  text-shadow:0 0 12px rgba(200,16,46,0.3);
+}
+.footer-col h4{font-family:var(--ff-mono);font-size:.65rem;letter-spacing:.2em;color:var(--muted);margin-bottom:1rem}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:.6rem}
+.footer-col a{font-size:.82rem;color:var(--muted);text-decoration:none;transition:color .2s, text-shadow .2s}
+.footer-col a:hover{color:var(--red);text-shadow:0 0 12px rgba(200,16,46,0.3)}
+.footer-bottom{
+  max-width:960px;margin:2rem auto 0;padding-top:1.5rem;
+  border-top:1px solid var(--border2);
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--ff-mono);font-size:.65rem;color:var(--muted);letter-spacing:.08em;
+}
+
+/* ---- ANIMATIONS ---- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ---- RESPONSIVE (สำหรับจัดการหน้าจอมือถือ) ---- */
+@media(max-width:768px){
+  nav{padding:1rem 1.25rem}
+  
+  /* แสดงปุ่ม Hamburger */
+  .hamburger { display: flex; }
+  
+  /* จัดการกล่องเมนูเวลาเปิดในมือถือ */
+  .nav-menu {
+    display: none; /* ซ่อนไว้ก่อน */
+    flex-direction: column;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: rgba(8,6,8,0.98);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border2);
+    padding: 2rem;
+    gap: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  
+  /* เมื่อมีการกดเปิดเมนู */
+  .nav-menu.active {
+    display: flex;
+  }
+  
+  .nav-links {
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+  }
+  
+  .nav-join {
+    margin: 0 auto;
+  }
+
+  /* แอนิเมชันปุ่มกากบาทเวลาเปิดเมนู */
+  .hamburger.active span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .hamburger.active span:nth-child(2) { opacity: 0; }
+  .hamburger.active span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+  /* ส่วนอื่น ๆ ของเว็บ */
+  .about-grid,.location-grid,.what-grid,.footer-inner{grid-template-columns:1fr}
+  .about-stats{grid-template-columns:1fr 1fr}
+  .cat-grid{grid-template-columns:1fr 1fr}
+  .gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .g-cell:first-child{grid-row:span 1}
+  .footer-bottom{flex-direction:column;gap:.5rem;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon"><img src="https://lh3.googleusercontent.com/d/1ljlTSC87QUbqZXWfyqsRQA0xkfFxRfFm" alt="รูปภาพ" width="50"></div>
+    <span class="nav-logo-text">ชมรมถ่ายภาพโรงเรียนลาซาล</span>
+  </a>
+  
+  <!-- ปุ่ม Hamburger -->
+  <div class="hamburger" id="hamburger">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <!-- กล่องรวมเมนู (เพื่อให้ยุบรวมได้ง่ายในมือถือ) -->
+  <div class="nav-menu" id="nav-menu">
+    <ul class="nav-links">
+      <li><a href="#about">เกี่ยวกับเรา</a></li>
+      <li><a href="#timeline">กำหนดการ</a></li>
+      <li><a href="#categories">ประเภทภาพ</a></li>
+      <li><a href="#gallery">ผลงาน</a></li>
+      <li><a href="#faqs">FAQs</a></li>
+    </ul>
+    <a href="#timeline" class="nav-join">สมัครสมาชิก</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="aperture-bg"></div>
+  <span class="hero-eyebrow">LASALLE SCHOOL · LS PHOTOGRAPHER</span>
+  <h1 class="hero-title">PHOTO<br/><em>GRAPHER</em></h1>
+  <p class="hero-school">โรงเรียนลาซาล · กรุงเทพมหานคร</p>
+  <p class="hero-desc">เรียนรู้ศิลปะการถ่ายภาพ พัฒนาทักษะ และบันทึกช่วงเวลาสวยงามในโรงเรียนกับเพื่อนๆ</p>
+  <div class="hero-cta">
+    <a href="#about" class="btn-gold">รู้จักชมรม</a>
+    <a href="#gallery" class="btn-ghost">ดูผลงาน</a>
+  </div>
+  <div class="filmstrip" aria-hidden="true">
+    <div class="film-frame">01</div><div class="film-frame">02</div><div class="film-frame">03</div>
+    <div class="film-frame">04</div><div class="film-frame">05</div><div class="film-frame">06</div>
+    <div class="film-frame">07</div><div class="film-frame">08</div><div class="film-frame">09</div>
+    <div class="film-frame">10</div><div class="film-frame">11</div><div class="film-frame">12</div>
+    <div class="film-frame">13</div><div class="film-frame">14</div><div class="film-frame">15</div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <span class="section-label">// 01 — ABOUT</span>
+    <h2 class="section-title">ชมรมถ่ายภาพคืออะไร?</h2>
+    <div class="rule"></div>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>ชมรมถ่ายภาพโรงเรียนลาซาล เป็นพื้นที่สำหรับนักเรียนที่มีใจรักในศิลปะการถ่ายภาพ ทั้งมือใหม่และผู้มีประสบการณ์ เราเรียนรู้ร่วมกัน ฝึกฝนทักษะ และแบ่งปันความหลงใหลในภาพถ่าย</p>
+        <p>ไม่ว่าจะเป็นภาพบุคคล ภาพทิวทัศน์ ภาพสถาปัตยกรรม หรือภาพงานอีเวนต์ ชมรมของเรามีกิจกรรมที่หลากหลายตลอดปีการศึกษา</p>
+        <div class="about-stats">
+          <div class="stat-box"><div class="stat-num">FREE</div><div class="stat-label">ไม่มีค่าใช้จ่าย</div></div>
+          <div class="stat-box"><div class="stat-num">ม.4 - ม.6</div><div class="stat-label">ระดับชั้น</div></div>
+          <div class="stat-box"><div class="stat-num">0</div><div class="stat-label">ต้องการพื้นฐาน</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="what-grid">
+          <div class="what-card"><h4>[ได้เรียนรู้]</h4><p>เทคนิคการถ่ายภาพเบื้องต้น การจัดองค์ประกอบภาพ และ สีในองค์ประกอบภาพ</p></div>
+          <div class="what-card"><h4>[ได้ฝึก]</h4><p>ถ่ายภาพกิจกรรมภายในโรงเรียน ทักษะการทำงานร่วมกัน และ การสื่อสารขณะทำงานร่วมกัน</p></div>
+          <div class="what-card"><h4>[ได้แสดง]</h4><p>นำเสนอผลงานในนิทรรศการภายในและภายนอกโรงเรียน</p></div>
+          <div class="what-card"><h4>[ได้เพื่อน]</h4><p>ชมรมถ่ายภาพมีรุ่นเยาว์ที่มีความสนใจเดียวกัน</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="container">
+    <span class="section-label">// 02 — TIMELINE</span>
+    <h2 class="section-title">กำหนดการรับสมัคร</h2>
+    <div class="rule"></div>
+    <div class="tl-list">
+      <div class="tl-item">
+        <div class="tl-num active">01</div>
+        <div class="tl-body">
+          <div class="tl-when">18 พ.ค. 2569 — 26 พ.ค. 2569 <span class="soon-tag">เปิดรับสมาชิก</span></div>
+          <div class="tl-name">สมัครเข้าร่วมชมรม</div>
+          <div class="tl-desc"><a href="https://forms.gle/QqNJwHDiS3SR3qqE8" target="blank">คลิกที่นี่เพื่อสมัครเข้าชมรมของเรา</a></div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-num">02</div>
+        <div class="tl-body">
+          <div class="tl-when">กำหนดการจะแจ้งให้ผู้สมัครทราบหลังจากสมัครเรียบร้อยแล้ว</div>
+          <div class="tl-name">สัมภาษณ์เข้าร่วมชมรม</div>
+          <div class="tl-desc">เตรียมตัวให้พร้อมสำหรับการสัมภาษณ์</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div class="container">
+    <span class="section-label">// 03 — CATEGORIES</span>
+    <h2 class="section-title">ประเภทภาพที่เราถ่าย</h2>
+    <div class="rule"></div>
+    <div class="cat-grid">
+      <div class="cat-card">
+        <span class="cat-icon">🎭</span>
+        <div class="cat-title">Portrait</div>
+        <p class="cat-desc">ภาพบุคคล จับอารมณ์และบุคลิกภาพ ทั้งในสตูดิโอและกลางแจ้ง</p>
+      </div>
+      <div class="cat-card">
+        <span class="cat-icon">🏛️</span>
+        <div class="cat-title">Architecture</div>
+        <p class="cat-desc">ภาพสถาปัตยกรรม มุมมองเรขาคณิต และพื้นที่รอบโรงเรียน</p>
+      </div>
+      <div class="cat-card">
+        <span class="cat-icon">🌿</span>
+        <div class="cat-title">Nature</div>
+        <p class="cat-desc">ภาพธรรมชาติ แสงธรรมชาติ และโลกจิ๋วผ่านมุมมองมาโคร</p>
+      </div>
+      <div class="cat-card">
+        <span class="cat-icon">📸</span>
+        <div class="cat-title">Street & Event</div>
+        <p class="cat-desc">ภาพกิจกรรม งานโรงเรียน และ Street Photography ในชีวิตประจำวัน</p>
+      </div>
+      <div class="cat-card">
+        <span class="cat-icon">🎨</span>
+        <div class="cat-title">Creative</div>
+        <p class="cat-desc">ภาพสร้างสรรค์ long exposure, ซิลูเอต และการทดลองเทคนิคพิเศษ</p>
+      </div>
+      <div class="cat-card">
+        <span class="cat-icon">✏️</span>
+        <div class="cat-title">Editing</div>
+        <p class="cat-desc">เรียนรู้การตกแต่งภาพด้วยโปรแกรมแต่งภาพ เช่น Lightroom </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY PREVIEW -->
+<section id="gallery">
+  <div class="container">
+    <span class="section-label">// 04 — GALLERY</span>
+    <h2 class="section-title">ผลงานสมาชิกในชมรม</h2>
+    <div class="rule"></div>
+    <p class="gallery-note">ตัวอย่างผลงานจากสมาชิกภายในชมรม — LS Photographer</p>
+    <div class="gallery-grid">
+      <div class="g-cell g1">
+        <img src="https://lh3.googleusercontent.com/d/15NqxJMRBZc8LeI2RAqyygDSBqhSWOnXN" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div class="g-overlay"><span class="g-label">LS Photographer</span></div>
+      </div>
+      <div class="g-cell g2">
+        <img src="https://lh3.googleusercontent.com/d/1sOawWhbczlSeJEcxaQhksl8zL2t9adAS" alt="Portrait" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div class="g-overlay"><span class="g-label">LS Photographer</span></div>
+      </div>
+      <div class="g-cell g3">
+        <img src="https://lh3.googleusercontent.com/d/1Pn866PGxPcRcfirqRqBTFKFsIeb-_E8q" alt="Nature" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div class="g-overlay"><span class="g-label">LS Photographer</span></div>
+      </div>
+      <div class="g-cell g4">
+        <img src="https://lh3.googleusercontent.com/d/1VSVJHBaa8aPrxAm3dJtwZ3qsdm_xZvhH" alt="Architecture" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div class="g-overlay"><span class="g-label">LS Photographer</span></div>
+      </div>
+      <div class="g-cell g5">
+        <img src="https://lh3.googleusercontent.com/d/172zGvsvXiLN6JJ9v7-TO7846JexCxh0v" alt="Street" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div class="g-overlay"><span class="g-label">LS Photographer</span></div>
+      </div>
+    </div>
+    <p class="gallery-sub">— ผลงานบางส่วนของสมาชิกภายในชมรม —</p>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section id="location">
+  <div class="container">
+    <span class="section-label">// 05 — LOCATION</span>
+    <h2 class="section-title">ที่ตั้งโรงเรียน</h2>
+    <div class="rule"></div>
+    <div class="location-grid">
+      <div class="loc-info">
+        <h3>โรงเรียนลาซาล</h3>
+        <p>949 ถนนสุขุมวิท 105 (ลาซาล) แขวงบางนา เขตบางนา กรุงเทพมหานคร 10260</p>
+        <h3>การเดินทาง</h3>
+        <p>BTS เเบริ่ง — ต่อรถสองแถวหรือมอเตอร์ไซค์รับจ้าง<br/>
+        รถสองแถวบางนา–ลาซาล<br/>
+        รถยนต์ส่วนตัว ขาออก บางนาตราด เข้าซอยฝ้ายคํา</p>
+      </div>
+      <div class="map-wrap">
+        <iframe
+          src="https://maps.google.com/maps?width=100%25&height=400&hl=th&q=โรงเรียนลาซาล+บางนา+กรุงเทพ&t=&z=15&ie=UTF8&iwloc=B&output=embed"
+          title="แผนที่โรงเรียนลาซาล"
+          allowfullscreen
+          loading="lazy">
+        </iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQS -->
+<section id="faqs">
+  <div class="container">
+    <span class="section-label">// 06 — FAQs</span>
+    <h2 class="section-title">คำถามที่พบบ่อย</h2>
+    <div class="rule"></div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q">ต้องมีกล้องเป็นของตัวเองไหมถึงจะเข้าร่วมชมรมได้? <span class="faq-arrow">+</span></button>
+        <div class="faq-a"><p>ไม่จำเป็นต้องมีกล้องก็สามารถสมัครได้ ทางชมรมมีกล้องให้ยืมขณะทำกิจกรรม</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">นักเรียนชั้นไหนสมัครได้บ้าง? <span class="faq-arrow">+</span></button>
+        <div class="faq-a"><p>นักเรียนระดับชั้น ม.4 - ม.6 สามารถสมัครเข้าร่วมชมรมได้ ไม่จำกัดพื้นฐานหรือประสบการณ์</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">ชมรมมีประชุมวันไหน เวลาใด? <span class="faq-arrow">+</span></button>
+        <div class="faq-a"><p>ประชุมก่อนมีกิจกรรมทุกครั้ง เวลา 20.00 น. เป็นต้นไป</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">สมัครได้ที่ไหน? <span class="faq-arrow">+</span></button>
+        <div class="faq-a"><p>สมัครได้ทางฟอร์มออนไลน์ที่จะแจ้งในช่วงต้นปีการศึกษา หรือติดต่อครูที่ปรึกษาชมรมโดยตรง และติดตามข่าวสารผ่าน  Instagram ของชมรม</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">ผลงานในชมรมนำไปใช้ต่อได้ไหม? <span class="faq-arrow">+</span></button>
+        <div class="faq-a"><p>ได้เลย สมาชิกมีสิทธิ์ในภาพถ่ายของตนเอง สามารถนำไปสมัครประกวด ลงพอร์ตโฟลิโอ หรือใช้ต่อยอดในอนาคตได้ทุกช่องทาง</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <h3>ชมรมถ่ายภาพ ลาซาล</h3>
+      <p>โรงเรียนลาซาล บางนา กรุงเทพมหานคร<br/>จัดตั้งและดำเนินการโดยนักเรียน<br/>ภายใต้การดูแลของครูที่ปรึกษาชมรม</p>
+      <div class="email">Email : photographer@lasalleschool.ac.th</div>
+    </div>
+    <div class="footer-col">
+      <h4>SECTIONS</h4>
+      <ul>
+        <li><a href="#about">เกี่ยวกับเรา</a></li>
+        <li><a href="#timeline">กำหนดการ</a></li>
+        <li><a href="#categories">ประเภทภาพ</a></li>
+        <li><a href="#gallery">ผลงาน</a></li>
+        <li><a href="#faqs">FAQs</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>CONTRACT US</h4>
+      <ul>
+        <li><a href="https://www.instagram.com/photographer.lsc?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="blank">Instagram : photographer.lsc</a></li>
+        <li><a href="https://www.facebook.com/profile.php?id=100088554210023&locale=th_TH" target="blank">Facebook : LSC Photographer</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2569 ชมรมถ่ายภาพ โรงเรียนลาซาล</span>
+    <span>สมัครสมาชิก — เปิดรับเร็ว ๆ นี้</span>
+  </div>
+</footer>
+
+<script>
+// จัดการส่วนของ FAQs (โค้ดเดิมของคุณ)
+document.querySelectorAll('.faq-q').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const item=btn.closest('.faq-item');
+    const wasOpen=item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(el=>el.classList.remove('open'));
+    if(!wasOpen)item.classList.add('open');
+  });
+});
+
+// โค้ดที่เพิ่มใหม่: จัดการ Hamburger Menu สำหรับมือถือ
+const hamburger = document.getElementById('hamburger');
+const navMenu = document.getElementById('nav-menu');
+const navLinks = document.querySelectorAll('.nav-links a, .nav-join');
+
+// เมื่อกดปุ่ม Hamburger ให้เปิด/ปิดเมนู
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('active');
+  navMenu.classList.toggle('active');
+});
+
+// เมื่อกดเลือกเมนูใดเมนูหนึ่ง ให้ซ่อนแถบเมนูอัตโนมัติ
+navLinks.forEach(link => {
+  link.addEventListener('click', () => {
+    hamburger.classList.remove('active');
+    navMenu.classList.remove('active');
+  });
+});
+</script>
+</body>
+</html>
